@@ -1,0 +1,47 @@
+# iCloud Photo Archiver — Configuration
+
+# Apple ID used to authenticate with iCloud
+apple_id: "claus.ramstedt@gmail.com"
+
+# Destination root folder (external drive or any path)
+# Photos will be organised as: destination/<year>/<location or month>/filename
+destination: "/Users/clausp/Downloads/Photos"
+
+# Photos newer than this many days will NOT be downloaded or deleted
+retention_days: 30
+
+# Subfolder naming strategy:
+#   "event"  — reverse-geocodes the GPS coordinates in the photo to get a place
+#               name ("City, Country"), giving folders like 2024/Stockholm, Sweden
+#               Falls back to "YYYY-MM" for photos without GPS data or videos.
+#   "month"  — always uses "YYYY-MM"
+#   "day"    — always uses "YYYY-MM-DD"
+folder_mode: "event"
+
+# File types to process (case-insensitive)
+media_types:
+  - jpg
+  - jpeg
+  - heic
+  - png
+  - mp4
+  - mov
+  - m4v
+
+# If true, download HEIC and PNG photos as JPEG instead of their native format.
+# Photos that are already JPEG/MP4/MOV are unaffected.
+prefer_jpeg: true
+
+# Which JPEG version to prefer when prefer_jpeg is true.
+# Options:
+#   "full"    — full-resolution Apple JPEG transcode (same pixels as HEIC original) [recommended]
+#   "medium"  — medium-resolution JPEG (smaller file, lower quality)
+#   "thumb"   — thumbnail JPEG (very small, preview only)
+# Falls back to the next available version if the chosen one is not present.
+jpeg_version: "full"
+
+# If true, show what would happen without downloading or deleting anything
+dry_run: false
+
+# Number of concurrent download threads
+download_threads: 4
