@@ -5,7 +5,7 @@ apple_id: "claus.ramstedt@gmail.com"
 
 # Destination root folder (external drive or any path)
 # Photos will be organised as: destination/<year>/<location or month>/filename
-destination: "/Users/clausp/Downloads/Photos"
+destination: "C:\Users\claus\Downloads\pics"
 
 # Photos newer than this many days will NOT be downloaded or deleted
 retention_days: 30
