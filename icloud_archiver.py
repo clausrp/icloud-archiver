@@ -83,8 +83,21 @@ def main(config: str, dry_run: bool, download_only: bool, delete_only: bool, ver
         logger.error("Config file not found: %s", config_path)
         sys.exit(1)
 
-    with config_path.open() as fh:
-        cfg: dict = yaml.safe_load(fh)
+    with config_path.open(encoding="utf-8") as fh:
+        try:
+            cfg: dict = yaml.safe_load(fh)
+        except yaml.YAMLError as exc:
+            logger.error(
+                "Failed to parse %s: %s\n"
+                "Hint: on Windows, backslashes in paths must be doubled or the path\n"
+                "      must use forward slashes.  For example:\n"
+                '        destination: "C:/Users/you/Photos"\n'
+                "      or:\n"
+                '        destination: "C:\\\\Users\\\\you\\\\Photos"',
+                config_path,
+                exc,
+            )
+            sys.exit(1)
 
     apple_id: str = cfg.get("apple_id", "")
     if not apple_id or apple_id == "your@email.com":

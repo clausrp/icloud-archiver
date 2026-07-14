@@ -44,6 +44,13 @@ pip install -r requirements.txt
 notepad config.yaml
 ```
 
+> **Windows path note:** YAML treats backslashes as escape characters, so a path like
+> `"C:\Users\you\Photos"` causes a parse error (`\U` looks like a Unicode escape).
+> Always use **forward slashes** in `config.yaml`:
+> ```yaml
+> destination: "C:/Users/you/Photos"
+> ```
+
 Key fields in `config.yaml`:
 
 | Field | Default | Description |
@@ -62,22 +69,22 @@ Key fields in `config.yaml`:
 
 ```bash
 # Normal run — download then delete from iCloud
-python main.py
+python icloud_archiver.py
 
 # Preview without downloading or deleting anything
-python main.py --dry-run
+python icloud_archiver.py --dry-run
 
 # Download only — save to disk but leave photos in iCloud
-python main.py --download-only
+python icloud_archiver.py --download-only
 
 # Delete only — remove from iCloud without downloading (asks for confirmation)
-python main.py --delete-only
+python icloud_archiver.py --delete-only
 
 # Use a different config file
-python main.py --config /path/to/other_config.yaml
+python icloud_archiver.py --config /path/to/other_config.yaml
 
 # Verbose/debug output
-python main.py --verbose
+python icloud_archiver.py --verbose
 ```
 
 > **`--dry-run`, `--download-only`, and `--delete-only` are mutually exclusive** — only one can be used at a time.

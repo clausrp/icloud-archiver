@@ -17,4 +17,4 @@ dependencies = [
 ]
 
 [project.scripts]
-icloud-archiver = "main:main"
+icloud-archiver = "icloud_archiver:main"
