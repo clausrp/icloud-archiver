@@ -84,7 +84,7 @@ datas = (
 # ---------------------------------------------------------------------------
 
 a = Analysis(
-    [str(here / "main.py")],
+    [str(here / "icloud_archiver.py")],
     pathex=[str(here)],
     binaries=[],
     datas=datas,
