@@ -44,6 +44,13 @@ pip install -r requirements.txt
 notepad config.yaml
 ```
 
+> **Windows path note:** YAML treats backslashes as escape characters, so a path like
+> `"C:\Users\you\Photos"` causes a parse error (`\U` looks like a Unicode escape).
+> Always use **forward slashes** in `config.yaml`:
+> ```yaml
+> destination: "C:/Users/you/Photos"
+> ```
+
 Key fields in `config.yaml`:
 
 | Field | Default | Description |

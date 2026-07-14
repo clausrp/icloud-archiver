@@ -5,6 +5,8 @@ apple_id: "claus.ramstedt@gmail.com"
 
 # Destination root folder (external drive or any path)
 # Photos will be organised as: destination/<year>/<location or month>/filename
+# Windows users: use forward slashes to avoid YAML parse errors, e.g.:
+#   destination: "C:/Users/you/Photos"
 destination: "/Users/clausp/Downloads/Photos"
 
 # Photos newer than this many days will NOT be downloaded or deleted
