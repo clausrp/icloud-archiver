@@ -143,6 +143,11 @@ def _handle_2fa(api: PyiCloudService) -> None:
         click.echo("--> Please check your Apple devices or SMS for the 6-digit verification code.")
 
     click.echo()
+    click.echo("  💡 If you did NOT receive a push notification:")
+    click.echo("     You can generate a valid code manually on your Apple device:")
+    click.echo("     • iPhone/iPad : Settings > [Your Name] > Sign-In & Security > Get Verification Code")
+    click.echo("     • Mac         : System Settings > [Your Name] > Sign-In & Security > Get Verification Code")
+    click.echo()
 
     max_attempts = 3
     for attempt in range(max_attempts):
