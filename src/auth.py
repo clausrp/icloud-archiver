@@ -155,18 +155,25 @@ def _handle_2fa(api: PyiCloudService) -> None:
         if not code:
             click.echo("Code cannot be empty.")
             continue
+        valid = False
         try:
-            if api.validate_2fa_code(code):
+            valid = api.validate_2fa_code(code)
+            if valid:
                 click.echo("2FA verification successful.")
                 break
-        except PyiCloudTrustedDeviceVerificationException:
-            logger.debug("Trusted device verification failed.")
+        except PyiCloudTrustedDeviceVerificationException as exc:
+            logger.debug("Trusted device verification failed: %s", exc)
         except Exception as exc:
             logger.debug("validate_2fa_code exception: %s", exc)
 
         remaining = max_attempts - attempt - 1
         if remaining > 0:
-            click.echo(f"Invalid 2FA code. {remaining} attempt(s) remaining.")
+            click.echo(f"Code was not accepted. {remaining} attempt(s) remaining.")
+            click.echo("Requesting a fresh verification code from Apple...")
+            try:
+                api.request_2fa_code()
+            except Exception as exc:
+                logger.debug("Re-requesting 2FA code failed: %s", exc)
         else:
             logger.error("Failed to verify 2FA code after %d attempts.", max_attempts)
             sys.exit(1)
