@@ -21,6 +21,79 @@ def _setup_logging(verbose: bool) -> None:
     )
 
 
+def _locate_config(config_arg: str) -> Path | None:
+    """Find the configuration file across common locations."""
+    # 1. Direct path as passed
+    p = Path(config_arg)
+    if p.exists():
+        return p.resolve()
+
+    # 2. Next to frozen executable (Windows/macOS binary)
+    if not p.is_absolute() and getattr(sys, "frozen", False):
+        exe_candidate = Path(sys.executable).parent / config_arg
+        if exe_candidate.exists():
+            return exe_candidate.resolve()
+
+    # 3. Next to script file
+    if not p.is_absolute():
+        script_candidate = Path(__file__).resolve().parent / config_arg
+        if script_candidate.exists():
+            return script_candidate.resolve()
+
+    return None
+
+
+def _get_or_create_config(config_arg: str) -> Path:
+    """Locate config file or offer to create a default one interactively."""
+    found = _locate_config(config_arg)
+    if found:
+        return found
+
+    logger = logging.getLogger(__name__)
+    default_dir = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path.cwd()
+    default_target = default_dir / "config.yaml"
+
+    click.echo()
+    click.echo(f"Configuration file not found: '{config_arg}'")
+    click.echo(f"Searched current directory and application folder ({default_dir})")
+    click.echo()
+
+    if sys.stdin.isatty():
+        if click.confirm(f"Would you like to create a starter config.yaml at {default_target}?", default=True):
+            apple_id = click.prompt("Enter your Apple ID email").strip()
+            default_dest = str((Path.home() / "Pictures" / "iCloud_Archive").as_posix())
+            dest = click.prompt("Enter destination folder for photos", default=default_dest).strip()
+
+            template = (
+                f"# iCloud Photo Archiver — Configuration\n\n"
+                f'apple_id: "{apple_id}"\n'
+                f'destination: "{dest}"\n\n'
+                f"retention_days: 30\n"
+                f'folder_mode: "event"\n\n'
+                f"media_types:\n"
+                f"  - jpg\n"
+                f"  - jpeg\n"
+                f"  - heic\n"
+                f"  - png\n"
+                f"  - mp4\n"
+                f"  - mov\n"
+                f"  - m4v\n\n"
+                f"prefer_jpeg: true\n"
+                f'jpeg_version: "full"\n'
+                f"dry_run: false\n"
+                f"download_threads: 4\n"
+            )
+            try:
+                default_target.write_text(template, encoding="utf-8")
+                click.echo(f"Created config file: {default_target}\n")
+                return default_target
+            except OSError as exc:
+                logger.error("Could not write config file: %s", exc)
+
+    logger.error("No configuration file found. Please provide a valid config.yaml with --config.")
+    sys.exit(1)
+
+
 @click.command()
 @click.option(
     "--config",
@@ -78,10 +151,7 @@ def main(config: str, dry_run: bool, download_only: bool, delete_only: bool, ver
         click.echo("Error: --dry-run, --download-only, and --delete-only are mutually exclusive.", err=True)
         sys.exit(1)
 
-    config_path = Path(config)
-    if not config_path.exists():
-        logger.error("Config file not found: %s", config_path)
-        sys.exit(1)
+    config_path = _get_or_create_config(config)
 
     with config_path.open(encoding="utf-8") as fh:
         try:
