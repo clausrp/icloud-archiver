@@ -13,6 +13,7 @@ Downloads photos and videos from iCloud that are older than a configurable numbe
 - **Dry run** — pass `--dry-run` to preview everything without touching any files
 - **2FA support** — triggers Apple's 2FA push notification to your trusted Apple devices (or SMS), with support for modern HSA2, security keys (FIDO2), and legacy 2SA
 - **Password keychain** — password is stored in the system keychain after first login; you won't be prompted again until it changes
+- **Re-authentication** — pass `--reauth` anytime you want to clear stored credentials and enter a new password
 - **Interactive setup** — automatically prompts to locate or create `config.yaml` if missing
 
 ---
@@ -81,6 +82,9 @@ python icloud_archiver.py --download-only
 # Delete only — remove from iCloud without downloading (asks for confirmation)
 python icloud_archiver.py --delete-only
 
+# Re-authenticate — clear stored password / cached sessions and prompt for login
+python icloud_archiver.py --reauth
+
 # Use a different config file
 python icloud_archiver.py --config /path/to/other_config.yaml
 
@@ -108,6 +112,8 @@ On the first run (or when session expires):
 2. **2FA Notification**: The tool requests a 2FA challenge from Apple. A notification with a map/prompt will appear on your trusted Apple devices (iPhone, iPad, or Mac).
 3. **Allow & Code**: Tap **Allow** on your device to reveal the 6-digit verification code.
 4. **Enter Code**: Type the 6-digit code into the terminal. Once verified, the session is trusted and saved so future runs do not prompt again.
+
+> **Resetting password / credentials:** If you change your Apple ID password or need to log in as a different user, run with `--reauth` (`python icloud_archiver.py --reauth` or `icloud-archiver.exe --reauth`) to clear the stored keychain password and session cookies.
 
 Steps (default mode):
 
