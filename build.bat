@@ -26,7 +26,20 @@ echo [2/4] Installing dependencies...
 .venv\Scripts\pip.exe install --quiet "pyinstaller==6.21.0"
 
 echo [3/4] Running PyInstaller...
-.venv\Scripts\pyinstaller.exe icloud_archiver.spec --clean --noconfirm
+REM Kill any running instances that might lock files
+taskkill /F /IM icloud-archiver.exe 2>nul
+
+REM Clean old build directory if possible (OneDrive or antivirus can lock it)
+if exist "build" rmdir /s /q "build" 2>nul
+
+REM Use %TEMP% for workpath to prevent OneDrive file-locking conflicts
+.venv\Scripts\pyinstaller.exe icloud_archiver.spec --noconfirm --workpath "%TEMP%\pyi_icloud_archiver_build" --distpath "dist"
+if errorlevel 1 (
+    echo.
+    echo ERROR: PyInstaller build failed. Check the error output above.
+    pause
+    exit /b 1
+)
 
 echo [4/4] Done.
 echo.
