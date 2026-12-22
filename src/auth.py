@@ -17,23 +17,48 @@ from pyicloud.exceptions import (
 
 logger = logging.getLogger(__name__)
 
+from pathlib import Path
+import shutil
+from pyicloud.base import resolve_cookie_directory
+
 KEYRING_SERVICE = "icloud-archiver"
 
 
-def authenticate(apple_id: str) -> PyiCloudService:
+def clear_credentials(apple_id: str) -> None:
+    """Delete saved password from keychain and remove cached session files."""
+    try:
+        keyring.delete_password(KEYRING_SERVICE, apple_id)
+    except Exception:
+        pass
+    try:
+        cookie_dir = resolve_cookie_directory()
+        if cookie_dir and Path(cookie_dir).exists():
+            shutil.rmtree(cookie_dir, ignore_errors=True)
+    except Exception as exc:
+        logger.debug("Could not clear session cookies: %s", exc)
+
+
+def authenticate(apple_id: str, reauth: bool = False) -> PyiCloudService:
     """Authenticate with iCloud, handling 2FA and session reuse.
 
     The password is stored in the system keychain after first use so the
     user is not prompted on every run.
     """
+    if reauth:
+        clear_credentials(apple_id)
+        click.echo(f"Cleared saved credentials and cached sessions for {apple_id}.")
+
     password = None
     from_keyring = False
-    try:
-        password = keyring.get_password(KEYRING_SERVICE, apple_id)
-        if password:
-            from_keyring = True
-    except Exception as exc:
-        logger.debug("Could not read password from keyring: %s", exc)
+    if not reauth:
+        try:
+            password = keyring.get_password(KEYRING_SERVICE, apple_id)
+            if password:
+                from_keyring = True
+                click.echo(f"Using saved password for {apple_id} from credential storage.")
+                click.echo("  (Run with --reauth if you need to enter a new password)\n")
+        except Exception as exc:
+            logger.debug("Could not read password from keyring: %s", exc)
 
     if not password:
         password = getpass.getpass(f"iCloud password for {apple_id}: ")

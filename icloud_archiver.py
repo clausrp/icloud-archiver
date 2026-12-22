@@ -124,13 +124,19 @@ def _get_or_create_config(config_arg: str) -> Path:
     ),
 )
 @click.option(
+    "--reauth",
+    is_flag=True,
+    default=False,
+    help="Clear saved password and cached sessions to prompt for credentials again.",
+)
+@click.option(
     "--verbose",
     "-v",
     is_flag=True,
     default=False,
     help="Enable debug logging.",
 )
-def main(config: str, dry_run: bool, download_only: bool, delete_only: bool, verbose: bool) -> None:
+def main(config: str, dry_run: bool, download_only: bool, delete_only: bool, reauth: bool, verbose: bool) -> None:
     """Download old photos/videos from iCloud and archive them locally.
 
     Photos newer than `retention_days` (default 30) are left untouched.
@@ -204,7 +210,7 @@ def main(config: str, dry_run: bool, download_only: bool, delete_only: bool, ver
     elif delete_only:
         _confirm_delete_only(cfg)
 
-    api = authenticate(apple_id)
+    api = authenticate(apple_id, reauth=reauth)
     run_archive(api, cfg, dry_run=effective_dry_run, download_only=download_only, delete_only=delete_only)
 
 
